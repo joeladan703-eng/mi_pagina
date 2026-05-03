@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Corazón con ritmo</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+}
+canvas {
+    display: block;
+}
+</style>
+
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let text = "I Love You";
+let points = [];
+let time = 0;
+
+// Función corazón
+function heart(t) {
+    let x = 16 * Math.pow(Math.sin(t), 3);
+    let y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+    return {x, y};
+}
+
+// Menos puntos (limpio)
+for (let i = 0; i < 120; i++) {
+    let t = (i / 120) * Math.PI * 2;
+    points.push({ baseT: t });
+}
+
+function draw() {
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 🔥 Pulso (ritmo)
+    let pulse = (Math.sin(time * 2) + 1) / 2; // 0 a 1
+
+    let scaleBase = 16 + pulse * 4; // late
+    let glow = 10 + pulse * 25; // brillo cambia
+
+    ctx.font = "16px Arial";
+    ctx.fillStyle = "#ff69b4";
+    ctx.shadowBlur = glow;
+    ctx.shadowColor = "#ff1493";
+
+    time += 0.005;
+
+    points.forEach(p => {
+        let t = p.baseT + time;
+        let pos = heart(t);
+
+        let z = Math.sin(t) * 4;
+        let perspective = 200 / (200 + z);
+
+        let x = canvas.width/2 + pos.x * scaleBase * perspective;
+        let y = canvas.height/2 + pos.y * scaleBase * perspective;
+
+        ctx.fillText(text, x, y);
+    });
+
+    requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+
+</body>
+</html>
